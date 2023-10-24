@@ -19,20 +19,27 @@ async fn test_semi_honest() {
     let key = [69u8; 16];
     let msg = [42u8; 16];
 
+    let key_typ = <[u8; 16]>::value_type();
+    let msg_typ = <[u8; 16]>::value_type();
+    let ciphertext_typ = <[u8; 16]>::value_type();
+
     let gen_fut = async {
         let mut memory = ValueMemory::default();
 
         let key_ref = memory
-            .new_input("key", <[u8; 16]>::value_type(), Visibility::Private)
+            .new_input("key", key_typ.clone(), Visibility::Private)
             .unwrap();
         let msg_ref = memory
-            .new_input("msg", <[u8; 16]>::value_type(), Visibility::Blind)
+            .new_input("msg", msg_typ.clone(), Visibility::Blind)
             .unwrap();
         let ciphertext_ref = memory
-            .new_output("ciphertext", <[u8; 16]>::value_type())
+            .new_output("ciphertext", ciphertext_typ.clone())
             .unwrap();
 
         memory.assign(&key_ref, key.into()).unwrap();
+
+        gen.generate_input_encoding(&key_ref, &key_typ);
+        gen.generate_input_encoding(&msg_ref, &msg_typ);
 
         gen.setup_assigned_values(
             "test",
@@ -60,13 +67,13 @@ async fn test_semi_honest() {
         let mut memory = ValueMemory::default();
 
         let key_ref = memory
-            .new_input("key", <[u8; 16]>::value_type(), Visibility::Blind)
+            .new_input("key", key_typ.clone(), Visibility::Blind)
             .unwrap();
         let msg_ref = memory
-            .new_input("msg", <[u8; 16]>::value_type(), Visibility::Private)
+            .new_input("msg", msg_typ.clone(), Visibility::Private)
             .unwrap();
         let ciphertext_ref = memory
-            .new_output("ciphertext", <[u8; 16]>::value_type())
+            .new_output("ciphertext", ciphertext_typ.clone())
             .unwrap();
 
         memory.assign(&msg_ref, msg.into()).unwrap();
